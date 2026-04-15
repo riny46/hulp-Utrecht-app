@@ -1,0 +1,245 @@
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Linking,
+  ScrollView,
+} from "react-native";
+import * as Location from "expo-location";
+
+// ---------------- DATA ----------------
+const LOCATIES = [
+  {
+    naam: "Stadsteam Back Up (18–27)",
+    adres: "Lauwersteeg 2, Utrecht",
+    tel: "tel:0307210010",
+  },
+  {
+    naam: "Stadsteam Back Up (27+)",
+    adres: "Amsterdamsestraatweg 141, Utrecht",
+    tel: "tel:+31307210015",
+  },
+  {
+    naam: "Herstart",
+    adres: "Nieuwegracht 92, Utrecht",
+  },
+  {
+    naam: "Stichting Goud",
+    adres: "Utrecht",
+  },
+];
+
+// ---------------- APP ----------------
+export default function App() {
+  const [screen, setScreen] = useState("home");
+
+  // ---------------- HELP ----------------
+  const directHelp = () => {
+    const stadsteam = LOCATIES.find((l) =>
+      l.naam.includes("Stadsteam Back Up")
+    );
+
+    if (!stadsteam) return;
+
+    Linking.openURL(
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(stadsteam.adres)
+    );
+
+    setTimeout(() => {
+      Linking.openURL("tel:0307210010");
+    }, 1200);
+  };
+
+  const openMaps = (adres) => {
+    Linking.openURL(
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(adres)
+    );
+  };
+
+  // ---------------- HOME ----------------
+  if (screen === "home") {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>Hulp Utrecht</Text>
+
+        <Text style={styles.subtitle}>
+          Directe toegang tot opvang en hulp in Utrecht
+        </Text>
+
+        <TouchableOpacity
+          style={styles.crisisButton}
+          onPress={directHelp}
+        >
+          <Text style={styles.crisisText}>🚨 DIRECTE HULP</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={() => setScreen("locations")}
+        >
+          <Text style={styles.secondaryText}>
+            📍 Locaties bekijken
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={() => setScreen("help")}
+        >
+          <Text style={styles.secondaryText}>
+            ℹ️ Wat moet ik doen?
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // ---------------- HELP ----------------
+  if (screen === "help") {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>Wat moet ik doen?</Text>
+
+        <Text style={styles.info}>
+          • Bel 112 bij acute nood{"\n"}
+          • Neem contact op met Stadsteam Back Up{"\n"}
+          • Ga naar dichtstbijzijnde opvang
+        </Text>
+
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={() => setScreen("home")}
+        >
+          <Text style={styles.secondaryText}>← Terug</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // ---------------- LOCATIONS ----------------
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Opvanglocaties Utrecht</Text>
+
+      {LOCATIES.map((l, i) => (
+        <View key={i} style={styles.card}>
+          <Text style={styles.cardTitle}>{l.naam}</Text>
+          <Text style={styles.cardText}>{l.adres}</Text>
+
+          <TouchableOpacity
+            style={styles.smallButton}
+            onPress={() => openMaps(l.adres)}
+          >
+            <Text style={styles.smallText}>🧭 Route</Text>
+          </TouchableOpacity>
+
+          {l.tel && (
+            <TouchableOpacity
+              style={styles.smallButton}
+              onPress={() => Linking.openURL(l.tel)}
+            >
+              <Text style={styles.smallText}>📞 Bel</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ))}
+
+      <TouchableOpacity
+        style={styles.secondaryButton}
+        onPress={() => setScreen("home")}
+      >
+        <Text style={styles.secondaryText}>← Terug</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+// ---------------- STYLES ----------------
+const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    justifyContent: "center",
+    backgroundColor: "#ffffff",
+  },
+
+  title: {
+    fontSize: 26,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 12,
+  },
+
+  subtitle: {
+    textAlign: "center",
+    color: "#666",
+    marginBottom: 20,
+  },
+
+  info: {
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
+    marginTop: 20,
+  },
+
+  crisisButton: {
+    backgroundColor: "#b71c1c",
+    padding: 22,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+
+  crisisText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+
+  secondaryButton: {
+    backgroundColor: "#1976d2",
+    padding: 16,
+    borderRadius: 10,
+    marginTop: 12,
+  },
+
+  secondaryText: {
+    color: "white",
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+
+  card: {
+    backgroundColor: "#f5f5f5",
+    padding: 16,
+    borderRadius: 12,
+    marginTop: 12,
+  },
+
+  cardTitle: {
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+
+  cardText: {
+    marginTop: 4,
+    color: "#444",
+  },
+
+  smallButton: {
+    backgroundColor: "#2e7d32",
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+
+  smallText: {
+    color: "white",
+    textAlign: "center",
+  },
+});
